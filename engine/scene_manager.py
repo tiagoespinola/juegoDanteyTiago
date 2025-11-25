@@ -1,3 +1,17 @@
+class Scene:
+    def __init__(self, manager):
+        self.manager = manager
+
+    def handle_event(self, event):
+        pass
+
+    def update(self, dt):
+        pass
+
+    def draw(self, screen):  # ← AHORA ACEPTA SCREEN
+        pass
+
+
 class SceneManager:
     def __init__(self, screen):
         self.screen = screen
@@ -5,13 +19,10 @@ class SceneManager:
 
     def push(self, scene):
         self.scenes.append(scene)
-        if hasattr(scene, "on_enter"):
-            scene.on_enter()
 
     def pop(self):
-        scene = self.scenes.pop()
-        if hasattr(scene, "on_exit"):
-            scene.on_exit()
+        if self.scenes:
+            self.scenes.pop()
 
     def handle_event(self, event):
         if self.scenes:
@@ -23,4 +34,5 @@ class SceneManager:
 
     def draw(self):
         if self.scenes:
+            # LLAMA A DRAW PASÁNDOLE SCREEN
             self.scenes[-1].draw(self.screen)

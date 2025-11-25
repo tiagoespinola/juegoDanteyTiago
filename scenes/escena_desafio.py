@@ -1,38 +1,72 @@
 import pygame
 
+# Colores
+BLANCO = (255, 255, 255)
+VERDE = (0, 255, 100)
+VERDE_HOVER = (120, 255, 160)
+MORADO_OSCURO = (60, 25, 90)
+MORADO_CLARO = (100, 45, 130)
+
 class EscenaDesafio:
     def __init__(self, manager):
         self.manager = manager
-        self.font = pygame.font.SysFont("Arial", 32)
+        self.font_title = pygame.font.SysFont("Arial", 48, bold=True)
+        self.font_opt = pygame.font.SysFont("Arial", 38, bold=True)
 
-        self.q = self.font.render("¿Cuál es la media de 2,4,6,8?", True, (255,255,255))
-        self.q_rect = self.q.get_rect(center=(400,150))
+        # Pregunta
+        self.q = self.font_title.render("¿Cuál es la media de 2, 4, 6, 8?", True, BLANCO)
+        self.q_rect = self.q.get_rect(center=(400, 150))
 
-        self.op_a = self.font.render("A) 4", True, (0,255,0))
-        self.op_b = self.font.render("B) 5", True, (0,255,0)) # correcta
-        self.op_c = self.font.render("C) 6", True, (0,255,0))
+        # Opciones
+        self.opciones = [
+            ("A) 4", False),
+            ("B) 5", True),   # Correcta
+            ("C) 6", False)
+        ]
 
-        self.rect_a = self.op_a.get_rect(center=(400,300))
-        self.rect_b = self.op_b.get_rect(center=(400,350))
-        self.rect_c = self.op_c.get_rect(center=(400,400))
+        self.botones = []
+        y = 280
+
+        for texto, es_correcta in self.opciones:
+            surface = self.font_opt.render(texto, True, VERDE)
+            rect = surface.get_rect(center=(400, y))
+            self.botones.append([texto, surface, rect, es_correcta])
+            y += 70
 
     def on_enter(self):
         print("📊 Entraste al desafío")
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
-            if self.rect_b.collidepoint(event.pos):
-                print("✅ Correcto")
-                from scenes.escena_victoria import EscenaVictoria
-                self.manager.push(EscenaVictoria(self.manager))
-            else:
-                print("❌ Incorrecto")
+            for texto, surface, rect, correcta in self.botones:
+                if rect.collidepoint(event.pos):
+                    if correcta:
+                        print("✅ Correcto")
+                        from scenes.escena_victoria import EscenaVictoria
+                        self.manager.push(EscenaVictoria(self.manager))
+                    else:
+                        print("❌ Incorrecto")
 
-    def update(self, dt): pass
+    def update(self, dt):
+        # Hover de botones
+        mouse = pygame.mouse.get_pos()
+        for i in range(len(self.botones)):
+            texto, surface, rect, correcta = self.botones[i]
+            color = VERDE_HOVER if rect.collidepoint(mouse) else VERDE
+            self.botones[i][1] = self.font_opt.render(texto, True, color)
 
     def draw(self, screen):
-        screen.fill((80,40,120))
+        # Fondo degradado manual
+        for y in range(600):
+            color = (
+                int(MORADO_OSCURO[0] + (MORADO_CLARO[0] - MORADO_OSCURO[0]) * (y / 600)),
+                int(MORADO_OSCURO[1] + (MORADO_CLARO[1] - MORADO_OSCURO[1]) * (y / 600)),
+                int(MORADO_OSCURO[2] + (MORADO_CLARO[2] - MORADO_OSCURO[2]) * (y / 600)),
+            )
+            pygame.draw.line(screen, color, (0, y), (800, y))
+
         screen.blit(self.q, self.q_rect)
-        screen.blit(self.op_a, self.rect_a)
-        screen.blit(self.op_b, self.rect_b)
-        screen.blit(self.op_c, self.rect_c)
+
+        # Dibujar botones
+        for texto, surface, rect, correcta in self.botones:
+            screen.blit(surface, rect)
